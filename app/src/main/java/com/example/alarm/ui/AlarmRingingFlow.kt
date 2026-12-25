@@ -1,5 +1,7 @@
 package com.example.alarm.ui
 
+import android.content.pm.ActivityInfo
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +27,17 @@ fun AlarmRingingFlow(
     onSnooze: () -> Unit
 ) {
     var isSolvingMission by remember(alarm.id) { mutableStateOf(false) }
+
+    // No rotation while ringing or solving: it would recreate the Activity and drop this screen.
+    // LOCKED keeps the current orientation, so applying it never causes a rotation itself.
+    val activity = LocalActivity.current
+    DisposableEffect(activity) {
+        val previousOrientation = activity?.requestedOrientation
+        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LOCKED
+        onDispose {
+            if (previousOrientation != null) activity.requestedOrientation = previousOrientation
+        }
+    }
 
     // Sound and vibration play only on the ringing screen, not while the mission is being solved.
     DisposableEffect(alarm.id, isSolvingMission) {

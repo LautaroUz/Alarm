@@ -51,6 +51,9 @@ Fragments, XML layouts, Room or DataStore.
   next ring time. The scheduler and `NextAlarmBanner` share it.
 - Ringing: `AlarmRingingFlow` shows the ringing screen, then `MissionScreen`. `AlarmPlayer`
   plays only on the ringing screen, not during the mission.
+  Rotation is locked for the whole flow.
+- Recreating the Activity drops the ringing screen and unsaved edits, so the manifest's
+  `configChanges` handles rotation, screen size, theme and keyboard changes without recreating it.
 
 ### Preview and dismiss rules (these were bugs once)
 
