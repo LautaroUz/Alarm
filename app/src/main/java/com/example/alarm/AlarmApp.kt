@@ -203,6 +203,7 @@ fun AlarmApp(
 
         else -> MainScreen(
             alarms = alarms,
+            snoozes = storage.loadSnoozes(),
             onAddAlarm = {
                 val nextId = (alarms.maxOfOrNull { it.id } ?: 0) + 1
                 editing = EditingAlarm(Alarm(id = nextId, hour = 8, minute = 0), isNew = true)

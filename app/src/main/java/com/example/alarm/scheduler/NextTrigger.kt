@@ -40,3 +40,10 @@ fun Alarm.nextTriggerMillis(nowMillis: Long = System.currentTimeMillis()): Long 
 
     return candidate.timeInMillis
 }
+
+/**
+ * When this alarm will actually ring next: a pending snooze (which replaces the registered regular
+ * occurrence) if [snoozedUntil] is still ahead, otherwise [nextTriggerMillis].
+ */
+fun Alarm.nextRingMillis(snoozedUntil: Long?, nowMillis: Long = System.currentTimeMillis()): Long =
+    snoozedUntil?.takeIf { it > nowMillis } ?: nextTriggerMillis(nowMillis)

@@ -21,8 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.alarm.model.Alarm
-import com.example.alarm.scheduler.nextTriggerMillis
+import com.example.alarm.scheduler.nextRingMillis
 import kotlinx.coroutines.delay
+import java.util.Calendar
 
 private const val MILLIS_PER_MINUTE = 60_000L
 
@@ -31,7 +32,7 @@ private const val MILLIS_PER_MINUTE = 60_000L
  * Shows a muted "No upcoming alarms" state when every alarm is off.
  */
 @Composable
-fun NextAlarmBanner(alarms: List<Alarm>) {
+fun NextAlarmBanner(alarms: List<Alarm>, snoozes: Map<Int, Long>) {
     // Ticks once per minute. The clock is checked every second (instead of sleeping for 60 s)
     // because coroutine delays don't count time spent in deep sleep, and the banner must be
     // correct as soon as the screen turns back on. The state only changes, and so only
@@ -46,7 +47,7 @@ fun NextAlarmBanner(alarms: List<Alarm>) {
 
     val next = alarms
         .filter { it.isEnabled }
-        .map { alarm -> alarm to alarm.nextTriggerMillis(nowMillis) }
+        .map { alarm -> alarm to alarm.nextRingMillis(snoozes[alarm.id], nowMillis) }
         .minByOrNull { (_, triggerMillis) -> triggerMillis }
 
     val hasUpcoming = next != null
@@ -80,8 +81,15 @@ fun NextAlarmBanner(alarms: List<Alarm>) {
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
+                    // A snooze rings at a different time from the one the alarm is set to
+                    val isSnoozed = triggerMillis == snoozes[alarm.id]
+                    val ringTime = Calendar.getInstance().apply { timeInMillis = triggerMillis }
+                    val timeText = alarm.copy(
+                        hour = ringTime.get(Calendar.HOUR_OF_DAY),
+                        minute = ringTime.get(Calendar.MINUTE)
+                    ).formattedTime()
                     Text(
-                        text = listOf(alarm.formattedTime(), alarm.label)
+                        text = listOf(timeText, alarm.label, if (isSnoozed) "Snoozed" else "")
                             .filter { it.isNotEmpty() }
                             .joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,

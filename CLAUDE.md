@@ -49,6 +49,8 @@ Fragments, XML layouts, Room or DataStore.
   notification, launches `MainActivity`, and re-schedules enabled alarms on boot.
 - `Alarm.nextTriggerMillis()` (`scheduler/NextTrigger.kt`) is the only place that computes the
   next ring time. The scheduler and `NextAlarmBanner` share it.
+- A pending snooze is saved by `AlarmScheduler` (`snoozes_json`). `schedule` and `cancel` clear it;
+  boot goes through `restore`, which keeps it. `nextRingMillis` accounts for it.
 - Ringing: `AlarmRingingFlow` shows the ringing screen, then `MissionScreen`. `AlarmPlayer`
   plays only on the ringing screen, not during the mission.
   Rotation is locked for the whole flow.

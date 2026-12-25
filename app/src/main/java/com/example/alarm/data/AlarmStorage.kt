@@ -37,6 +37,33 @@ class AlarmStorage(context: Context) {
         Alarm(id = 2, hour = 8, minute = 30, label = "Work", isEnabled = false)
     )
 
+    // --------------------------------------------------------------- Snoozes
+
+    /** Pending snoozes: alarm id to the time (epoch millis) it should ring again. */
+    fun loadSnoozes(): Map<Int, Long> {
+        val raw = prefs.getString(KEY_SNOOZES, null) ?: return emptyMap()
+        return try {
+            val json = JSONObject(raw)
+            json.keys().asSequence().associate { it.toInt() to json.getLong(it) }
+        } catch (_: Exception) {
+            emptyMap() // Corrupted data: forget the snoozes
+        }
+    }
+
+    fun saveSnooze(alarmId: Int, triggerMillis: Long) {
+        saveSnoozes(loadSnoozes() + (alarmId to triggerMillis))
+    }
+
+    fun clearSnooze(alarmId: Int) {
+        saveSnoozes(loadSnoozes() - alarmId)
+    }
+
+    private fun saveSnoozes(snoozes: Map<Int, Long>) {
+        val json = JSONObject()
+        snoozes.forEach { (id, triggerMillis) -> json.put(id.toString(), triggerMillis) }
+        prefs.edit().putString(KEY_SNOOZES, json.toString()).apply()
+    }
+
     // --------------------------------------------------------- Custom sounds
 
     fun loadCustomSounds(): List<SoundOption> {
@@ -79,6 +106,7 @@ class AlarmStorage(context: Context) {
         const val PREFS_NAME = "simple_alarm_prefs"
         const val KEY_ALARMS = "alarms_json"
         const val KEY_CUSTOM_SOUNDS = "custom_sounds"
+        const val KEY_SNOOZES = "snoozes_json"
     }
 }
 

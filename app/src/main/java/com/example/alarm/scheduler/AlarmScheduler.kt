@@ -5,13 +5,18 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.example.alarm.data.AlarmStorage
 import com.example.alarm.model.Alarm
 
 class AlarmScheduler(private val context: Context) {
 
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
+    private val storage = AlarmStorage(context)
+
+    /** Registers the next regular occurrence, replacing any pending snooze. */
     fun schedule(alarm: Alarm) {
+        storage.clearSnooze(alarm.id)
         if (!alarm.isEnabled) {
             cancel(alarm.id)
             return
@@ -24,7 +29,18 @@ class AlarmScheduler(private val context: Context) {
     fun scheduleSnooze(alarm: Alarm) {
         if (alarm.snoozeMinutes <= 0) return
         val triggerMillis = System.currentTimeMillis() + (alarm.snoozeMinutes * 60_000L)
+        storage.saveSnooze(alarm.id, triggerMillis)
         scheduleExactAt(alarm.id, triggerMillis)
+    }
+
+    /** Re-registers an alarm after a reboot, keeping a snooze that is still pending. */
+    fun restore(alarm: Alarm) {
+        val snoozedUntil = storage.loadSnoozes()[alarm.id]
+        if (alarm.isEnabled && snoozedUntil != null && snoozedUntil > System.currentTimeMillis()) {
+            scheduleExactAt(alarm.id, snoozedUntil)
+        } else {
+            schedule(alarm)
+        }
     }
 
     private fun scheduleExactAt(alarmId: Int, triggerMillis: Long) {
@@ -55,6 +71,7 @@ class AlarmScheduler(private val context: Context) {
     }
 
     fun cancel(alarmId: Int) {
+        storage.clearSnooze(alarmId)
         val intent = Intent(context, AlarmReceiver::class.java)
         val pendingIntent = PendingIntent.getBroadcast(
             context,

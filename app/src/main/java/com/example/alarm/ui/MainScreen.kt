@@ -23,6 +23,7 @@ import com.example.alarm.ui.components.NextAlarmBanner
 @Composable
 fun MainScreen(
     alarms: List<Alarm>,
+    snoozes: Map<Int, Long>,
     onAddAlarm: () -> Unit,
     onToggleAlarm: (Alarm, Boolean) -> Unit,
     onDeleteAlarms: (List<Int>) -> Unit,
@@ -153,7 +154,7 @@ fun MainScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item(key = "next_alarm_banner") {
-                        NextAlarmBanner(alarms = alarms)
+                        NextAlarmBanner(alarms = alarms, snoozes = snoozes)
                     }
                     items(alarms, key = { it.id }) { alarm ->
                         val isSelected = selectedIds.contains(alarm.id)

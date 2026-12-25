@@ -21,13 +21,14 @@ class AlarmReceiver : BroadcastReceiver() {
         // Re-schedule all active alarms if the device just rebooted
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
             storage.loadAlarms().filter { it.isEnabled }.forEach { alarm ->
-                scheduler.schedule(alarm)
+                scheduler.restore(alarm)
             }
             return
         }
 
         val alarmId = intent.getIntExtra(AlarmScheduler.EXTRA_ALARM_ID, -1)
         if (alarmId == -1) return
+        storage.clearSnooze(alarmId) // If this was a snooze, it is no longer pending
 
         val alarm = storage.loadAlarms().find { it.id == alarmId } ?: return
 
