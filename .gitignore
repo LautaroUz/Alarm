@@ -14,3 +14,7 @@
 .cxx
 local.properties
 Pending things.md
+/.idea/deploymentTargetSelector.xml
+/.idea/deviceManager.xml
+/.idea/studiobot.xml
+/.idea/planningMode.xml
