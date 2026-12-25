@@ -27,7 +27,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.mutableIntStateOf
 import com.example.alarm.model.AppSettings
-import com.example.alarm.model.DEFAULT_SOUND_NAME
 import com.example.alarm.ui.SettingsScreen
 
 /** The alarm currently open in the config screen, and whether it is a not-yet-saved new alarm. */
@@ -84,11 +83,11 @@ fun AlarmApp(
         storage.saveAlarms(alarms)
     }
 
-    /** Forgets every saved custom ringtone; alarms that were using one go back to the default sound. */
-    fun clearCustomSounds() {
-        val removedUris = storage.loadCustomSounds().mapNotNull { it.uriString }.toSet()
-        storage.clearCustomSounds()
-
+    /**
+     * Cleans up after custom ringtones that are no longer saved: releases their URI permission and
+     * moves every alarm that used one back to the default sound.
+     */
+    fun forgetSounds(removedUris: Set<String>) {
         removedUris.forEach { uriString ->
             try {
                 context.contentResolver.releasePersistableUriPermission(
@@ -100,13 +99,25 @@ fun AlarmApp(
             }
         }
 
+        // The sound isn't part of the scheduled PendingIntent, so saving is enough
         alarms.forEachIndexed { index, alarm ->
-            val soundUri = alarm.soundUri
-            if (soundUri != null && soundUri in removedUris) {
-                alarms[index] = alarm.copy(soundUri = null, soundName = DEFAULT_SOUND_NAME)
-            }
+            alarms[index] = alarm.withDefaultSoundIfUsing(removedUris)
         }
         storage.saveAlarms(alarms)
+
+        // Keep the config screen's original in step, so this doesn't count as an unsaved edit
+        editing = editing?.let { it.copy(alarm = it.alarm.withDefaultSoundIfUsing(removedUris)) }
+    }
+
+    fun removeCustomSound(uriString: String) {
+        storage.removeCustomSound(uriString)
+        forgetSounds(setOf(uriString))
+    }
+
+    fun clearCustomSounds() {
+        val removedUris = storage.loadCustomSounds().mapNotNull { it.uriString }.toSet()
+        storage.clearCustomSounds()
+        forgetSounds(removedUris)
     }
 
     // ---- Ringing ----
@@ -161,6 +172,7 @@ fun AlarmApp(
                 editing = null
             },
             onTestAlarm = { alarmToPreview -> previewAlarm = alarmToPreview },
+            onRemoveCustomSound = { uriString -> removeCustomSound(uriString) },
             onBack = { editing = null }
         )
 

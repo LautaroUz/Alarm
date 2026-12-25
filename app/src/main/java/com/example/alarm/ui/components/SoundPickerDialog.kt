@@ -34,6 +34,7 @@ fun SoundPickerDialog(
     currentUriString: String?,
     currentSoundName: String,
     onDismiss: () -> Unit,
+    onRemoveCustomSound: (uriString: String) -> Unit,
     onConfirm: (uriString: String?, title: String) -> Unit
 ) {
     val context = LocalContext.current
@@ -217,7 +218,7 @@ fun SoundPickerDialog(
                                             selectedUri = null
                                             selectedTitle = DEFAULT_SOUND_NAME
                                         }
-                                        storage.removeCustomSound(uriToRemove)
+                                        onRemoveCustomSound(uriToRemove)
                                         customSounds = storage.loadCustomSounds()
                                     },
                                     modifier = Modifier.size(32.dp)

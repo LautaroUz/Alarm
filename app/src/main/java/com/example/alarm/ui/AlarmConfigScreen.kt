@@ -28,6 +28,7 @@ fun AlarmConfigScreen(
     onDeleteAlarm: () -> Unit = {},
     onCreateAlarm: (Alarm) -> Unit = {},
     onTestAlarm: (Alarm) -> Unit = {},
+    onRemoveCustomSound: (String) -> Unit,
     onBack: () -> Unit
 ) {
     var currentAlarm by remember { mutableStateOf(alarm) }
@@ -80,6 +81,11 @@ fun AlarmConfigScreen(
             currentUriString = currentAlarm.soundUri,
             currentSoundName = currentAlarm.soundName,
             onDismiss = { showSoundPicker = false },
+            onRemoveCustomSound = { uriString ->
+                // The draft too, since removal sticks even if the picker is then cancelled
+                edit { withDefaultSoundIfUsing(setOf(uriString)) }
+                onRemoveCustomSound(uriString)
+            },
             onConfirm = { newUri, newTitle ->
                 edit { copy(soundUri = newUri, soundName = newTitle) }
                 showSoundPicker = false

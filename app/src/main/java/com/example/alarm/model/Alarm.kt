@@ -44,4 +44,12 @@ data class Alarm(
     fun formattedTime(): String {
         return String.format("%02d:%02d", hour, minute)
     }
+
+    /** This alarm with the default sound if its sound is one of [removedUris], otherwise unchanged. */
+    fun withDefaultSoundIfUsing(removedUris: Set<String>): Alarm =
+        if (soundUri != null && soundUri in removedUris) {
+            copy(soundUri = null, soundName = DEFAULT_SOUND_NAME)
+        } else {
+            this
+        }
 }

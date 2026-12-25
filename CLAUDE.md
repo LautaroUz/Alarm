@@ -42,7 +42,7 @@ Fragments, XML layouts, Room or DataStore.
   settings → main screen. `MainActivity` owns `AppSettings`, the theme, the alarm intent and
   lock-screen wake.
 - Alarm mutations go through `AlarmApp`'s local helpers (`persistAndSync`, `addAlarm`,
-  `deleteAlarms`, `clearCustomSounds`), which persist and keep the scheduler in sync. Do not
+  `deleteAlarms`, `removeCustomSound`, `clearCustomSounds`), which persist and keep the scheduler in sync. Do not
   write to storage or the scheduler from UI code.
 - `AlarmScheduler` registers with `AlarmManager`; `AlarmReceiver` posts the full-screen
   notification, launches `MainActivity`, and re-schedules enabled alarms on boot.
@@ -69,8 +69,8 @@ Fragments, XML layouts, Room or DataStore.
   compatible: read every new key with an `opt*` default. Unknown enum names fall back to the
   default (this is how the removed `BARCODE` mission loads as `NONE`).
 - Removing a custom sound must reset every alarm using it (including the one being edited) to the
-  default, and release the persistable URI permission. Only `clearCustomSounds` does this today;
-  the single × in `SoundPickerDialog` does not (known bug).
+  default, and release the persistable URI permission. `forgetSounds` in `AlarmApp.kt` does this;
+  do not add a removal path that bypasses it.
 
 ## Missions
 
