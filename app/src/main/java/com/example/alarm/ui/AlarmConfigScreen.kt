@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.alarm.model.Alarm
+import com.example.alarm.ui.components.DeleteAlarmsDialog
 import com.example.alarm.ui.components.FourDigitTimeWheelDialog
 import com.example.alarm.ui.components.MissionPickerDialog
 import com.example.alarm.ui.components.SoundPickerDialog
@@ -45,6 +46,7 @@ fun AlarmConfigScreen(
     var showSoundPicker by remember { mutableStateOf(false) }
     var showMissionPicker by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     val handleBackAttempt = {
         if (hasChanges) {
@@ -63,6 +65,17 @@ fun AlarmConfigScreen(
             onDiscard = {
                 showDiscardDialog = false
                 onBack()
+            }
+        )
+    }
+
+    if (showDeleteDialog) {
+        DeleteAlarmsDialog(
+            count = 1,
+            onCancel = { showDeleteDialog = false },
+            onConfirm = {
+                showDeleteDialog = false
+                onDeleteAlarm()
             }
         )
     }
@@ -115,7 +128,7 @@ fun AlarmConfigScreen(
                 actions = {
                     if (!isNewAlarm) {
                         IconButton(
-                            onClick = onDeleteAlarm,
+                            onClick = { showDeleteDialog = true },
                             colors = IconButtonDefaults.iconButtonColors(
                                 contentColor = MaterialTheme.colorScheme.error
                             )

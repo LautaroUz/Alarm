@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.alarm.model.Alarm
+import com.example.alarm.ui.components.DeleteAlarmsDialog
 import com.example.alarm.ui.components.AlarmCard
 import com.example.alarm.ui.components.NextAlarmBanner
 
@@ -30,9 +31,22 @@ fun MainScreen(
 ) {
     var selectedIds by remember { mutableStateOf(setOf<Int>()) }
     val isSelectionMode = selectedIds.isNotEmpty()
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     BackHandler(enabled = isSelectionMode) {
         selectedIds = emptySet()
+    }
+
+    if (showDeleteDialog) {
+        DeleteAlarmsDialog(
+            count = selectedIds.size,
+            onCancel = { showDeleteDialog = false }, // The selection is kept
+            onConfirm = {
+                showDeleteDialog = false
+                onDeleteAlarms(selectedIds.toList())
+                selectedIds = emptySet()
+            }
+        )
     }
 
     Scaffold(
@@ -85,10 +99,7 @@ fun MainScreen(
                         }
                         // Delete selected with red color
                         IconButton(
-                            onClick = {
-                                onDeleteAlarms(selectedIds.toList())
-                                selectedIds = emptySet()
-                            },
+                            onClick = { showDeleteDialog = true },
                             colors = IconButtonDefaults.iconButtonColors(
                                 contentColor = MaterialTheme.colorScheme.error
                             )
