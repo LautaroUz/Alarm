@@ -29,8 +29,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import com.example.alarm.model.AppSettings
 import com.example.alarm.ui.SettingsScreen
 
-/** The alarm currently open in the config screen, and whether it is a not-yet-saved new alarm. */
-private data class EditingAlarm(val alarm: Alarm, val isNew: Boolean)
+/**
+ * The alarm currently open in the config screen: as it was when opened ([alarm]) and with the
+ * unsaved edits ([draft]). Held here because the config screen leaves composition while an alarm
+ * or a preview is ringing.
+ */
+private data class EditingAlarm(val alarm: Alarm, val isNew: Boolean, val draft: Alarm = alarm)
 
 @Composable
 fun AlarmApp(
@@ -105,8 +109,13 @@ fun AlarmApp(
         }
         storage.saveAlarms(alarms)
 
-        // Keep the config screen's original in step, so this doesn't count as an unsaved edit
-        editing = editing?.let { it.copy(alarm = it.alarm.withDefaultSoundIfUsing(removedUris)) }
+        // The original too, so that this doesn't count as an unsaved edit
+        editing = editing?.let {
+            it.copy(
+                alarm = it.alarm.withDefaultSoundIfUsing(removedUris),
+                draft = it.draft.withDefaultSoundIfUsing(removedUris)
+            )
+        }
     }
 
     fun removeCustomSound(uriString: String) {
@@ -158,6 +167,8 @@ fun AlarmApp(
 
         activeEditing != null -> AlarmConfigScreen(
             alarm = activeEditing.alarm,
+            draft = activeEditing.draft,
+            onDraftChange = { draft -> editing = editing?.copy(draft = draft) },
             isNewAlarm = activeEditing.isNew,
             onUpdateAlarm = { updated ->
                 persistAndSync(updated)

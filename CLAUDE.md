@@ -24,6 +24,7 @@ Both test source sets hold only the template example test.
 ## Working agreements
 
 - Keep `Pending things.md` current: mark items done, add new ones.
+- Record test runs and their results in `Test log.md` (git-ignored).
 - After implementing any feature, list improvements you noticed and features that might be
   useful, and let the developer decide. Do not implement them unasked.
 - Ask before large or ambiguous choices. Make small conventional ones and mention them.
@@ -85,6 +86,7 @@ Fragments, XML layouts, Room or DataStore.
 
 - Small composables that take plain values and callbacks. KDoc on non-obvious functions.
 - `AlarmConfigScreen` edits a draft through `edit { copy(...) }`; `hasChanges` is derived, never set.
+  The draft lives in `AlarmApp` (`EditingAlarm`) so it survives a preview or a ringing alarm.
 - Settings-style screens reuse `ui/SettingsComponents.kt`.
 - Dialogs: primary-color confirm (error color if destructive), `OutlinedButton` cancel,
   12–24dp corners.

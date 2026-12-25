@@ -23,6 +23,8 @@ import com.example.alarm.ui.components.SoundPickerDialog
 @Composable
 fun AlarmConfigScreen(
     alarm: Alarm,
+    draft: Alarm,
+    onDraftChange: (Alarm) -> Unit,
     isNewAlarm: Boolean = false,
     onUpdateAlarm: (Alarm) -> Unit,
     onDeleteAlarm: () -> Unit = {},
@@ -31,12 +33,12 @@ fun AlarmConfigScreen(
     onRemoveCustomSound: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    var currentAlarm by remember { mutableStateOf(alarm) }
+    val currentAlarm = draft
     // Derived from the data, so undoing an edit by hand also clears the "unsaved" state
     val hasChanges = currentAlarm != alarm
 
     fun edit(change: Alarm.() -> Alarm) {
-        currentAlarm = currentAlarm.change()
+        onDraftChange(currentAlarm.change())
     }
 
     var showTimePicker by remember { mutableStateOf(false) }
@@ -81,11 +83,7 @@ fun AlarmConfigScreen(
             currentUriString = currentAlarm.soundUri,
             currentSoundName = currentAlarm.soundName,
             onDismiss = { showSoundPicker = false },
-            onRemoveCustomSound = { uriString ->
-                // The draft too, since removal sticks even if the picker is then cancelled
-                edit { withDefaultSoundIfUsing(setOf(uriString)) }
-                onRemoveCustomSound(uriString)
-            },
+            onRemoveCustomSound = onRemoveCustomSound,
             onConfirm = { newUri, newTitle ->
                 edit { copy(soundUri = newUri, soundName = newTitle) }
                 showSoundPicker = false
